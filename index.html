@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spam Email Detection — Real-Time AI Classifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle perspective grid & ambient glow -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="ambient-glow glow-blue" aria-hidden="true"></div>
+  <div class="ambient-glow glow-red" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-spacer"></div>
+      <div class="title-wrap">
+        <h1>Spam Email Detection</h1>
+        <p class="subtitle" id="modelSubtitle">Real-time TF-IDF &amp; Ensemble ML Classifier</p>
+      </div>
+      <div class="header-actions">
+        <button id="streamToggleBtn" class="btn btn-pill active" type="button" title="Toggle simulated incoming email stream">
+          <span class="pulse-dot"></span>
+          <span id="streamToggleLabel">Live Stream: ON</span>
+        </button>
+        <button id="resetStatsBtn" class="btn btn-icon" type="button" title="Reset session history">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Dashboard -->
+    <main class="dashboard-grid">
+      <!-- LEFT PANEL: Neural Network Envelope Stream -->
+      <section class="panel panel-stream" aria-label="Neural Email Filter Stream">
+        <div class="panel-header-mini">
+          <span class="badge-chip">
+            <span class="dot dot-blue"></span> Neural Filter
+          </span>
+          <span class="mono-dim" id="throughputLabel">14.2 msg/s</span>
+        </div>
+        <div class="stream-canvas-wrap">
+          <canvas id="streamCanvas"></canvas>
+          <div class="stream-legend">
+            <span><i class="legend-swatch blue"></i> Ham</span>
+            <span><i class="legend-swatch white"></i> Scanning</span>
+            <span><i class="legend-swatch red"></i> Spam</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER PANEL: Real Time Classification Results -->
+      <section class="panel panel-center" aria-label="Real Time Classification Results">
+        <div class="panel-top-bar">
+          <h2>Real Time Classification Results</h2>
+          <div class="status-pill" id="overallStatusPill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <span id="overallStatusText">Spam Guard</span>
+          </div>
+        </div>
+
+        <div class="center-upper-grid">
+          <!-- Feed List -->
+          <div class="feed-column">
+            <div class="subbar">
+              <span class="subbar-title">Recent Incoming</span>
+              <div class="filter-tabs" role="tablist">
+                <button class="filter-tab active" data-filter="all" type="button">All</button>
+                <button class="filter-tab" data-filter="spam" type="button">Spam</button>
+                <button class="filter-tab" data-filter="ham" type="button">Ham</button>
+              </div>
+            </div>
+            <ul id="classificationFeed" class="feed-list">
+              <!-- Populated by app.js -->
+            </ul>
+          </div>
+
+          <!-- Signals + Gauge -->
+          <div class="signals-gauge-column">
+            <div class="signals-box">
+              <h3>Spam vs Ham Signals</h3>
+              <ul id="signalsList" class="signals-list">
+                <!-- Populated by app.js -->
+              </ul>
+            </div>
+
+            <div class="gauge-box">
+              <svg class="gauge-svg" viewBox="0 0 160 160" aria-label="Spam Confidence Gauge">
+                <defs>
+                  <linearGradient id="gaugeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="55%" stop-color="#60a5fa" />
+                    <stop offset="100%" stop-color="#ef4444" />
+                  </linearGradient>
+                </defs>
+                <!-- Background tick ring -->
+                <circle class="gauge-ticks" cx="80" cy="80" r="66" />
+                <circle class="gauge-track" cx="80" cy="80" r="56" />
+                <circle id="gaugeArc" class="gauge-arc" cx="80" cy="80" r="56" />
+              </svg>
+              <div class="gauge-center-text">
+                <span id="gaugeValue" class="gauge-number">90%</span>
+                <span id="gaugeSublabel" class="gauge-label">Spam Risk</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Chart + Model Metrics -->
+        <div class="center-lower-grid">
+          <div class="chart-box">
+            <div class="chart-header">
+              <span>Classification Volume</span>
+              <span class="mono-dim" id="sessionTotals">0 Spam · 0 Ham</span>
+            </div>
+            <canvas id="volumeChart" height="120"></canvas>
+          </div>
+
+          <div class="metrics-box">
+            <div class="metric-card">
+              <span class="metric-label">Accuracy</span>
+              <span class="metric-value" id="metricAccuracy">98.5%</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Precision</span>
+              <span class="metric-value" id="metricPrecision">97.2%</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Recall</span>
+              <span class="metric-value" id="metricRecall">96.8%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: Sample Analysis & Live Tester -->
+      <section class="panel panel-analysis" aria-label="Sample Analysis">
+        <div class="panel-top-bar">
+          <h2>Sample Analysis</h2>
+          <span class="verdict-badge spam" id="verdictBadge">SPAM</span>
+        </div>
+
+        <!-- Quick Sample Presets -->
+        <div class="sample-presets" aria-label="Sample Email Presets">
+          <button class="preset-chip active" data-preset="prize" type="button">Prize Scam</button>
+          <button class="preset-chip" data-preset="phishing" type="button">Bank Phishing</button>
+          <button class="preset-chip" data-preset="meeting" type="button">Work Email</button>
+          <button class="preset-chip" data-preset="receipt" type="button">Order Receipt</button>
+        </div>
+
+        <!-- Highlighted Email Preview Card (White card like reference) -->
+        <div class="email-preview-card">
+          <div class="email-preview-header">
+            <strong id="previewTitle">Urgent Prize Notification</strong>
+            <span class="preview-meta" id="previewSender">from: rewards@claim-now-bonus.xyz</span>
+          </div>
+          <div id="highlightedBody" class="email-preview-body">
+            <!-- Highlighted text populated by app.js -->
+          </div>
+        </div>
+
+        <!-- Custom Input Form -->
+        <form id="customEmailForm" class="custom-input-wrap">
+          <label for="emailInput" class="input-label">Test Your Own Email</label>
+          <textarea
+            id="emailInput"
+            rows="3"
+            placeholder="Paste an email subject &amp; body here to classify it in real time..."
+          ></textarea>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Analyze Email</button>
+            <button type="button" id="clearInputBtn" class="btn btn-ghost">Clear</button>
+          </div>
+        </form>
+
+        <!-- Spam Confidence Bar -->
+        <div class="confidence-footer">
+          <div class="confidence-row">
+            <span>Spam Confidence: <strong id="confidenceText">92%</strong></span>
+            <span class="confidence-verdict" id="confidenceVerdict">High Risk</span>
+          </div>
+          <div class="progress-track">
+            <div id="confidenceBar" class="progress-fill" style="width: 92%"></div>
+          </div>
+          <div class="progress-scale">
+            <span>0%</span>
+            <span>25%</span>
+            <span>50%</span>
+            <span>75%</span>
+            <span>100%</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="classifier.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "model_name": "TF-IDF (Word+Char) + Soft-Voting Ensemble (NB + LogReg + Calibrated SVM)",
+  "dataset_size": 116,
+  "spam_samples": 58,
+  "ham_samples": 58,
+  "cv_folds": 5,
+  "accuracy": 95.7,
+  "precision": 94.9,
+  "recall": 96.6,
+  "f1": 95.7,
+  "confusion_matrix": [
+    [
+      55,
+      3
+    ],
+    [
+      2,
+      56
+    ]
+  ]
+}
